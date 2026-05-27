@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"/>
+<meta name="theme-color" content="#1B3A6B"/>
+<title>MFIOL Candidacy</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html{-webkit-text-size-adjust:100%;background:#F2F2F7;}
+
+body{
+  font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','Helvetica Neue',sans-serif;
+  -webkit-font-smoothing:antialiased;
+  background:#F2F2F7;
+  color:#1C1C1E;
+  font-size:16px;
+  margin:0;padding:0;
+}
+#scroll-root{display:block;background:#F2F2F7;}
+
+/* ── Sticky header + progress strip (FIX 1) ── */
+.sticky-top{
+  position:-webkit-sticky;
+  position:sticky;
+  top:0;
+  z-index:50;
+}
+.score-hdr{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  padding:12px 16px 10px;
+  padding-top:calc(12px + env(safe-area-inset-top,0px));
+  background:#1B3A6B;
+  min-height:54px;
+  box-shadow:0 1px 8px rgba(0,0,0,0.18);
+}
+.hdr-left{display:flex;align-items:center;gap:10px;min-width:0;}
+.hdr-icon{
+  background:rgba(255,255,255,0.15);border-radius:9px;
+  width:34px;height:34px;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+}
+.hdr-text{min-width:0;}
+.hdr-title{font-size:12px;font-weight:700;color:rgba(255,255,255,0.9);letter-spacing:.05em;}
+.hdr-sub{font-size:10px;color:rgba(255,255,255,0.5);margin-top:1px;}
+.hdr-right{display:flex;align-items:center;gap:8px;flex-shrink:0;}
+.tier-pill{
+  font-size:11px;font-weight:700;
+  padding:5px 9px;border-radius:20px;
+  white-space:nowrap;line-height:1.3;
+  max-width:100px;text-align:center;
+}
+.score-bubble{
+  background:rgba(255,255,255,0.15);
+  border-radius:13px;padding:5px 12px;text-align:center;min-width:72px;
+}
+.score-num{font-size:24px;font-weight:800;color:#fff;line-height:1;letter-spacing:-0.5px;}
+.score-of{font-size:10px;color:rgba(255,255,255,0.55);margin-top:1px;}
+
+/* FIX 1: progress strip inside sticky-top, below header */
+.prog-strip{
+  height:3px;background:rgba(0,0,0,0.08);
+}
+.prog-fill{height:100%;background:rgba(255,255,255,0.7);transition:width .3s ease;width:0%;}
+.prog-label{
+  background:#fff;
+  padding:5px 16px 6px;
+  display:flex;justify-content:space-between;align-items:center;
+  border-bottom:0.5px solid #E5E5EA;
+}
+.prog-text{font-size:12px;color:#8E8E93;}
+.prog-frac{font-size:12px;font-weight:600;color:#1B3A6B;}
+
+/* ── Page body ── */
+.page{
+  padding:12px 0;
+  padding-bottom:calc(32px + env(safe-area-inset-bottom,0px));
+  background:#F2F2F7;
+  min-height:50vh;
+}
+
+/* ── Domain sections ── */
+.domain-section{margin:0 16px 16px;}
+.domain-label{
+  font-size:11px;font-weight:700;color:#8E8E93;
+  letter-spacing:.06em;text-transform:uppercase;
+  padding:0 4px;margin-bottom:6px;
+}
+.q-card{
+  background:#fff;border-radius:14px;overflow:hidden;
+  box-shadow:0 1px 2px rgba(0,0,0,0.06),0 0 0 0.5px rgba(0,0,0,0.07);
+  margin-bottom:8px;
+}
+.q-card:last-child{margin-bottom:0;}
+.q-row{padding:12px 14px 11px;}
+.q-row+.q-row{border-top:0.5px solid #F2F2F7;}
+.q-name{font-size:13px;font-weight:600;color:#1C1C1E;margin-bottom:2px;line-height:1.3;}
+.q-hint{font-size:11px;color:#8E8E93;margin-bottom:9px;line-height:1.4;}
+
+/* ── Pill buttons ── */
+.seg{display:flex;flex-wrap:wrap;gap:5px;}
+
+/* Default: equal-width pills */
+.seg-btn{
+  flex:1 1 0;min-width:0;
+  padding:9px 6px;
+  border-radius:10px;
+  border:1.5px solid #E5E5EA;
+  background:#F9F9F9;
+  font-size:12px;font-weight:500;
+  color:#3A3A3C;
+  cursor:pointer;
+  touch-action:manipulation;
+  user-select:none;-webkit-user-select:none;
+  -webkit-appearance:none;appearance:none;
+  text-align:center;line-height:1.3;
+  min-height:44px;
+  display:flex;align-items:center;justify-content:center;
+  transition:background .1s,border-color .1s,color .1s;
+  word-break:break-word;
+}
+.seg-btn:active{background:#E5E5EA;}
+.seg-btn.sel{background:#1B3A6B;border-color:#1B3A6B;color:#fff;font-weight:600;}
+.seg-btn.ci:not(.sel){border-color:#fca5a5;color:#dc2626;background:#fff5f5;}
+.seg-btn.ci.sel{background:#dc2626;border-color:#dc2626;}
+.ci-dot{width:5px;height:5px;background:#dc2626;border-radius:50%;margin-right:4px;flex-shrink:0;}
+.ci-dot-sel{width:5px;height:5px;background:#fff;border-radius:50%;margin-right:4px;flex-shrink:0;opacity:0.8;}
+
+/* FIX 3: 5-option rows — force 2-row wrap with better sizing */
+.seg-5 .seg-btn{
+  flex:1 1 calc(33.33% - 4px);  /* 3 on first row */
+  min-width:calc(33.33% - 4px);
+  max-width:calc(50% - 3px);
+}
+
+/* ── Results panel ── */
+.results-panel{
+  background:#fff;border-radius:16px;
+  margin:0 16px 16px;
+  box-shadow:0 1px 3px rgba(0,0,0,0.07),0 0 0 0.5px rgba(0,0,0,0.07);
+  overflow:hidden;display:none;
+}
+.results-panel.show{display:block;}
+.rp-section{padding:14px 16px;border-bottom:0.5px solid #F2F2F7;}
+.rp-section:last-child{border-bottom:none;}
+.rp-title{font-size:13px;font-weight:700;color:#1C1C1E;margin-bottom:12px;display:flex;align-items:center;gap:6px;}
+.domain-row{margin-bottom:12px;}
+.domain-row:last-child{margin-bottom:0;}
+.domain-meta{display:flex;justify-content:space-between;margin-bottom:5px;}
+.domain-name{font-size:13px;color:#3A3A3C;}
+.domain-pts{font-size:11px;color:#8E8E93;}
+.d-bar{height:7px;background:#F2F2F7;border-radius:4px;overflow:hidden;}
+.d-fill{height:100%;border-radius:4px;width:0%;transition:width .8s cubic-bezier(.4,0,.2,1);}
+.tier-desc-text{font-size:13px;color:#3A3A3C;line-height:1.6;}
+.note-item{display:flex;gap:9px;margin-bottom:9px;align-items:flex-start;}
+.note-item:last-child{margin-bottom:0;}
+.note-dot{width:5px;height:5px;border-radius:50%;background:#D85A30;flex-shrink:0;margin-top:5px;}
+.note-text{font-size:12px;color:#3A3A3C;line-height:1.5;}
+.ci-row{display:flex;gap:10px;align-items:flex-start;}
+.ci-row-text{font-size:12px;color:#7f1d1d;font-weight:500;line-height:1.5;}
+.ref-text{font-size:10px;color:#AEAEB2;line-height:1.65;}
+/* ── Combination risk banner (amber) ── */
+.combo-banner{
+  display:flex;gap:10px;align-items:flex-start;
+  background:#FFFBEB;border-left:3px solid #F59E0B;
+  padding:11px 14px;margin-bottom:8px;
+}
+.combo-banner:last-child{margin-bottom:0;}
+#comboBanner:not(:empty){
+  padding:12px 16px;border-bottom:0.5px solid #F2F2F7;
+}
+.combo-icon{font-size:18px;flex-shrink:0;margin-top:1px;}
+.combo-text{font-size:12px;color:#78350F;line-height:1.55;}
+.combo-text strong{font-weight:700;display:block;margin-bottom:2px;}
+
+
+/* ── Incomplete hint ── */
+.incomplete-hint{
+  text-align:center;padding:14px 20px 6px;
+  font-size:13px;color:#8E8E93;line-height:1.5;
+}
+
+/* ── Reset ── */
+.reset-wrap{padding:4px 16px 0;display:none;}
+.btn-reset{
+  width:100%;height:46px;
+  background:#fff;border:1.5px solid #E5E5EA;border-radius:12px;
+  font-size:15px;font-weight:600;color:#636366;
+  cursor:pointer;touch-action:manipulation;
+  -webkit-appearance:none;appearance:none;
+}
+.btn-reset:active{background:#F2F2F7;}
+</style>
+</head>
+<body>
+<div id="scroll-root">
+
+  <!-- FIX 1: sticky wrapper contains header + progress strip + counter -->
+  <div class="sticky-top">
+    <div class="score-hdr">
+      <div class="hdr-left">
+        <div class="hdr-icon">
+          <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="#fff" stroke-width="2.2">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M12 2v2M12 20v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M2 12h2M20 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>
+          </svg>
+        </div>
+        <div class="hdr-text">
+          <div class="hdr-title">MFIOL CANDIDACY</div>
+          <div class="hdr-sub">Evidence-based decision support</div>
+        </div>
+      </div>
+      <div class="hdr-right">
+        <div id="tierPill" class="tier-pill" style="display:none;"></div>
+        <div class="score-bubble">
+          <div class="score-num" id="scoreNum">—</div>
+          <div class="score-of">/ 100</div>
+        </div>
+      </div>
+    </div>
+    <div class="prog-strip"><div class="prog-fill" id="progFill"></div></div>
+    <div class="prog-label">
+      <span class="prog-text">Questions answered</span>
+      <span class="prog-frac" id="progFrac">0 / 15</span>
+    </div>
+  </div>
+
+  <div class="page" id="page">
+  <div style="margin:24px 16px;background:#fff;border-radius:16px;padding:20px;box-shadow:0 1px 3px rgba(0,0,0,0.07),0 0 0 0.5px rgba(0,0,0,0.07);">
+    <div style="font-size:15px;font-weight:700;color:#1B3A6B;margin-bottom:8px;">Open in Safari to use this app</div>
+    <div style="font-size:13px;color:#3A3A3C;line-height:1.6;margin-bottom:14px;">This file requires JavaScript, which is not supported by the iOS file previewer (Quick Look).</div>
+    <div style="font-size:13px;color:#3A3A3C;line-height:1.6;"><strong>How to open in Safari:</strong><br>
+    1. Tap the <strong>Share</strong> icon (bottom left)<br>
+    2. Tap <strong>Open in Safari</strong><br><br>
+    Or: long-press the file in the Files app → <strong>Open With</strong> → <strong>Safari</strong></div>
+  </div>
+</div>
+</div>
+
+<script>
+// ─── Data ────────────────────────────────────────
+const QS=[
+  {id:'dryEye',domain:'Ocular surface',
+   name:'Dry eye severity',
+   hint:'DEWS II — TBUT, staining, osmolarity. Optimise before biometry.',
+   opts:[{v:'none',l:'None',pts:14},{v:'mild',l:'Mild',pts:10},{v:'moderate',l:'Moderate',pts:3},{v:'severe',l:'Severe',pts:0}]},
+  {id:'hoa',domain:'Corneal wavefront',
+   name:'HOA — RMS (6 mm zone)',
+   hint:'ESASO threshold: RMS < 0.50 µm required.',
+   opts:[{v:'low',l:'< 0.30 µm',pts:10},{v:'moderate',l:'0.30–0.50 µm',pts:5},{v:'high',l:'> 0.50 µm',pts:0}]},
+  {id:'coma',domain:'Corneal wavefront',
+   name:'Anterior coma (Z₃,±₁)',
+   hint:'> 0.32 µm → strong predictor of intolerable dysphotopsia.',
+   opts:[{v:'low',l:'< 0.20 µm',pts:10},{v:'borderline',l:'0.20–0.32 µm',pts:5},{v:'high',l:'> 0.32 µm',pts:0}]},
+  {id:'astig',domain:'Corneal astigmatism & status',
+   name:'Total corneal astigmatism',
+   hint:'≥ 1.25 D degrades MFIOL quality if uncorrected.',
+   opts:[{v:'minimal',l:'< 0.75 D',pts:8},{v:'mild',l:'0.75–1.25 D',pts:5},{v:'moderate',l:'1.25–2.50 D',pts:2},{v:'high',l:'> 2.50 D',pts:0}]},
+  {id:'cornea',domain:'Corneal astigmatism & status',
+   name:'Corneal status / surgical history',
+   hint:'Irregular / ectatic cornea: relative-to-absolute contraindication.',
+   opts:[{v:'normal',l:'Regular',pts:5},{v:'lasik',l:'Post-LASIK/PRK',pts:2},{v:'irregular',l:'Irregular',pts:1},{v:'ectasia',l:'Ectasia / KC',pts:0,ci:true},{v:'rk',l:'Prior RK',pts:0,ci:true}]},
+  {id:'keratometry',domain:'Corneal astigmatism & status',
+   name:'Mean keratometry (Km)',
+   hint:'ESASO consensus: 40–45 D acceptable range. Outside this, biometric error and aberration risk increase.',
+   opts:[{v:'normal',l:'40–45 D',pts:3},{v:'flat',l:'< 40 D',pts:1},{v:'steep',l:'> 45 D',pts:0}]},
+  {id:'kappa',domain:'Anatomy',
+   name:'Angle kappa / chord mu',
+   hint:'≤ 0.5 mm consensus threshold.',
+   opts:[{v:'small',l:'< 0.30 mm',pts:2},{v:'moderate',l:'0.30–0.50 mm',pts:1},{v:'large',l:'> 0.50 mm',pts:0}]},
+  {id:'pupil',domain:'Anatomy',
+   name:'Mesopic pupil diameter',
+   hint:'Measured under dim-light (mesopic) conditions — the relevant state for photic phenomena. Bucci 2023 used mesopic pupil in regression.',
+   opts:[{v:'small',l:'< 2.8 mm',pts:2},{v:'ideal',l:'2.8–4.5 mm',pts:6},{v:'mod_large',l:'4.5–6.0 mm',pts:4},{v:'large',l:'> 6.0 mm',pts:0}]},
+  {id:'axialLength',domain:'Anatomy',
+   name:'Axial length',
+   hint:'Biometric outliers carry higher refractive surprise risk with any IOL formula, compounding MFIOL optical performance.',
+   opts:[{v:'normal',l:'21–26 mm',pts:2},{v:'long',l:'> 26 mm',pts:1},{v:'short',l:'< 21 mm',pts:0}]},
+  {id:'macula',domain:'Posterior segment',
+   name:'Macular OCT',
+   hint:'Any foveal pathology substantially impairs MFIOL outcome.',
+   opts:[{v:'normal',l:'Normal',pts:20},{v:'mild_erm',l:'Mild ERM',pts:11},{v:'significant',l:'Sig. ERM / Dry AMD',pts:3},{v:'severe',l:'Wet AMD / RP',pts:0,ci:true}]},
+  {id:'optic',domain:'Posterior segment',
+   name:'Optic nerve / glaucoma',
+   hint:'Glaucoma compounds MFIOL contrast deficit.',
+   opts:[{v:'normal',l:'Normal',pts:10},{v:'suspect',l:'Suspect / OHT',pts:7},{v:'early',l:'Early glaucoma',pts:3},{v:'advanced',l:'Mod–advanced',pts:0}]},
+  {id:'personality',domain:'Patient profile',
+   name:'Personality type',
+   hint:'Strongest independent psychographic predictor of dissatisfaction (Pinheiro 2023; Bucci 2023). Maps to NEO-PI-R neuroticism domain.',
+   opts:[{v:'agreeable',l:'Agreeable',pts:10},{v:'neutral',l:'Neutral',pts:6},{v:'perfectionist',l:'Perfectionist',pts:2},{v:'neurotic',l:'Neurotic',pts:0}]},
+  {id:'night',domain:'Patient profile',
+   name:'Night driving frequency',
+   hint:'Strongest lifestyle predictor of photic phenomenon complaints.',
+   opts:[{v:'rarely',l:'Rarely',pts:4},{v:'occasionally',l:'Sometimes',pts:2},{v:'frequently',l:'Most nights',pts:0}]},
+  {id:'expect',domain:'Patient profile',
+   name:'Pre-op expectations',
+   hint:'Unrealistic expectations = leading independent driver of dissatisfaction.',
+   opts:[{v:'realistic',l:'Realistic',pts:10},{v:'high',l:'High/informed',pts:5},{v:'unrealistic',l:'Unrealistic',pts:0}]},
+  {id:'refraction',domain:'Patient profile',
+   name:'Pre-op refractive error',
+   hint:'Myopia = independent risk for near dissatisfaction (Bucci 2020; Kim 2025).',
+   opts:[{v:'emmetropia',l:'Emmetropia',pts:6},{v:'mod_hyp',l:'Mod. hyperopia',pts:3},{v:'myopia',l:'Low–mod myopia',pts:3},{v:'high_myo',l:'High myopia',pts:0}]},
+];
+
+const DOMAINS=[
+  {name:'Ocular surface',     ids:['dryEye'],                                   max:14},
+  {name:'Corneal wavefront',  ids:['hoa','coma'],                               max:20},
+  {name:'Corneal quality',    ids:['astig','cornea','keratometry'],              max:16},
+  {name:'Anatomy',            ids:['kappa','pupil','axialLength'],               max:10},
+  {name:'Posterior segment',  ids:['macula','optic'],                           max:30},
+  {name:'Patient profile',    ids:['personality','night','expect','refraction'],max:30},
+];
+const TIERS=[
+  {min:80,label:'Excellent',      col:'#1B3A6B',bg:'#EEF2FB',desc:'Predicted satisfaction ≥ 90%. Proceed with standard pre-operative counselling.'},
+  {min:65,label:'Good',           col:'#2A5298',bg:'#E8EEF8',desc:'Predicted satisfaction 75–89%. Address any modifiable risk factors below before proceeding.'},
+  {min:50,label:'Moderate risk',  col:'#BA7517',bg:'#FFF3DC',desc:'Predicted satisfaction 55–74%. Consider EDOF IOL. Extensive counselling essential.'},
+  {min:35,label:'High risk',      col:'#D85A30',bg:'#FFE9E1',desc:'Predicted satisfaction 35–54%. EDOF or monofocal strongly preferred.'},
+  {min:0, label:'Poor candidate', col:'#A32D2D',bg:'#FFE4E4',desc:'Multifocal IOL contraindicated or strongly discouraged. Monofocal recommended.'},
+];
+const NOTES=[
+  /* ── Ocular surface ── */
+  {ids:['dryEye'],vals:['mild'],text:'Mild DED: lubricate 2–4 weeks pre-op; confirm TBUT and staining have stabilised before biometry.'},
+  {ids:['dryEye'],vals:['moderate'],text:'Moderate DED: optimise surface to DEWS grade ≤1 before biometry. Repeat keratometry and biometry after treatment.'},
+  {ids:['dryEye'],vals:['severe'],text:'Severe DED: do not proceed to biometry. Intensive surface therapy required (topical cyclosporine, punctal plugs, autologous serum). MFIOL only after sustained DEWS grade ≤1.'},
+
+  /* ── Corneal wavefront ── */
+  {ids:['hoa'],vals:['moderate'],text:'Borderline HOA (0.30–0.50 µm): counsel on halos and glare. Prefer low-add (+2.75/+3.00 D) or EDOF design; document counselling.'},
+  {ids:['hoa'],vals:['high'],text:'HOA > 0.50 µm: exceeds ESASO threshold. Switch to EDOF IOL. Do not implant diffractive MFIOL.'},
+  {ids:['coma'],vals:['borderline'],text:'Borderline coma (0.20–0.32 µm): directional glare likely. Prefer low-add or EDOF design; counsel specifically on starbursts.'},
+  {ids:['coma'],vals:['high'],text:'Anterior coma > 0.32 µm: strong dysphotopsia predictor. Switch to EDOF or monofocal IOL.'},
+
+  /* ── Astigmatism & corneal status ── */
+  {ids:['astig'],vals:['mild'],text:'Mild astigmatism (0.75–1.25 D): toric MFIOL advisable. Use image-guided axis marking or digital alignment system.'},
+  {ids:['astig'],vals:['moderate'],text:'Astigmatism 1.25–2.50 D: toric MFIOL required. Intraoperative aberrometry strongly recommended; verify axis alignment before wound closure.'},
+  {ids:['astig'],vals:['high'],text:'Astigmatism > 2.50 D: significant residual cylinder risk even with toric MFIOL. EDOF toric IOL is evidence-supported; bioptics (LASIK enhancement post-IOL) is observational evidence only — discuss risks and benefits.'},
+  {ids:['cornea'],vals:['irregular'],text:'Irregular cornea: treat underlying cause (ABMD debridement, Salzmann nodule excision) and repeat topography before IOL selection.'},
+  {ids:['cornea'],vals:['lasik'],text:'Post-LASIK/PRK: use Barrett True-K or Haigis-L formula. Obtain historical pre-LASIK data if available. Counsel on residual aberrations.'},
+  {ids:['cornea'],vals:['rk'],text:'Prior RK: corneal optics unpredictable. MFIOL strongly discouraged; use monofocal with conservative IOL power target (−00.25 D).'},
+  {ids:['cornea'],vals:['ectasia'],text:'CONTRAINDICATION: keratoconus / ectasia. Monofocal or toric monofocal only. Consider corneal stabilisation (CXL) before cataract surgery if progressive.'},
+
+  /* ── Keratometry ── */
+  {ids:['keratometry'],vals:['flat'],text:'Flat Km (< 40 D): outside ESASO consensus range. Multi-formula cross-check (Barrett Universal II, Kane, Hill-RBF) is best practice; slight myopic buffer (−0.25 D) is expert opinion — no dedicated RCT for flat-K MFIOL outcomes.'},
+  {ids:['keratometry'],vals:['steep'],text:'Steep Km (> 45 D): higher HOA and formula inaccuracy risk (ESASO consensus). Scheimpflug topography confirmation is standard practice; preference for EDOF or low-add in steep corneas is expert consensus, not RCT-validated.'},
+
+  /* ── Anatomy ── */
+  {ids:['kappa'],vals:['large'],text:'Large angle kappa (> 0.50 mm): not a reliable standalone predictor (AAPPO 2025). Centre IOL on visual axis as standard practice; monitor post-op for decentration symptoms rather than excluding patient.'},
+  {ids:['pupil'],vals:['small'],text:'Small mesopic pupil (< 2.8 mm): near reading zone aperture restricted. Counsel on reduced near performance; low-add (+2.75 D) or EDOF preferred over high-add.'},
+  {ids:['pupil'],vals:['mod_large'],text:'Mesopic pupil 4.5–6.0 mm: halos likely in dim light. Counsel proactively; most patients neuroadapt within 3–6 months. Document counselling.'},
+  {ids:['pupil'],vals:['large'],text:'Large mesopic pupil (> 6.0 mm): high photic phenomenon risk. Switch to EDOF IOL; if patient insists on MFIOL, obtain written informed consent and document extensively.'},
+
+  /* ── Axial length ── */
+  {ids:['axialLength'],vals:['short'],text:'Short AL (< 21 mm): high biometric error risk. Kane and Barrett Universal II formulae are validated for short eyes; intraoperative aberrometry is supported by observational data but no MFIOL-specific RCT.'},
+  {ids:['axialLength'],vals:['long'],text:'Long AL (> 26 mm): myopic surprise risk. Kane and Cooke K6 are validated for long-eye accuracy (general IOL literature); staged approach for AL > 28 mm is expert consensus, not MFIOL-specific RCT evidence.'},
+
+  /* ── Posterior segment ── */
+  {ids:['macula'],vals:['mild_erm'],text:'Mild ERM: recheck OCT at 6 weeks post-op. Contrast sensitivity may be subtly reduced; counsel patient that fine near tasks may require spectacles.'},
+  {ids:['macula'],vals:['significant'],text:'Significant ERM / dry AMD: EDOF or monofocal strongly recommended. Refer to retina service before IOL decision if not already under review.'},
+  {ids:['macula'],vals:['severe'],text:'CONTRAINDICATION: wet AMD / RP / Stargardt. MFIOL absolutely contraindicated. Monofocal IOL only; optimise retinal treatment before cataract surgery.'},
+  {ids:['optic'],vals:['suspect'],text:'Glaucoma suspect / OHT: baseline contrast sensitivity documentation is best practice. Steroid IOP response monitoring is evidence-based; preference for low-add or EDOF in this group is expert consensus — no dedicated RCT.'},
+  {ids:['optic'],vals:['early'],text:'Early glaucoma: contrast sensitivity already reduced. Low-add (+2.75 D) or EDOF preferred; avoid high-add diffractive designs. Document pre-op contrast sensitivity.'},
+  {ids:['optic'],vals:['advanced'],text:'Advanced glaucoma: MFIOL strongly discouraged. Monofocal IOL recommended. If patient insists, document contrast sensitivity deficit and obtain written informed consent.'},
+
+  /* ── Patient profile ── */
+  {ids:['personality'],vals:['perfectionist'],text:'Perfectionist patient: intensive expectation management required (Pinheiro 2023). Structured pre-op counselling on neuroadaptation timeline and spectacle independence rates is evidence-based; contact lens simulation prior to surgery is expert opinion, not formally validated.'},
+  {ids:['personality'],vals:['neurotic'],text:'Neurotic patient: strongest psychographic risk factor. Strongly consider EDOF or monofocal IOL. If proceeding, multi-session counselling and written consent mandatory.'},
+  {ids:['night'],vals:['occasionally'],text:'Occasional night driver: discuss halos/glare at consent. Reassure that neuroadaptation typically resolves symptoms within 3–6 months in most patients.'},
+  {ids:['night'],vals:['frequently'],text:'Frequent night driver: high photic symptom risk. Counsel extensively; consider EDOF. If MFIOL, use low-add design and document counselling.'},
+  {ids:['expect'],vals:['high'],text:'High expectations: reinforce that spectacle independence is likely but not guaranteed. Provide written patient information sheet; confirm understanding at pre-op assessment.'},
+  {ids:['expect'],vals:['unrealistic'],text:'Unrealistic expectations: leading independent dissatisfaction driver across all reviewed studies. Postponing surgery until expectations are reset is widely practised expert consensus; no RCT defines the threshold for “sufficient” counselling.'},
+  {ids:['refraction'],vals:['myopia'],text:'Myopic patient: counsel specifically on near vision loss post-op — myopes often miss uncorrected near vision (Bucci 2020; Kim 2025). Mini-monovision target (−0.25 D non-dominant eye) is expert opinion; discuss with patient.'},
+  {ids:['refraction'],vals:['high_myo'],text:'High myopia (> −6.0 D): independent risk for near dissatisfaction. EDOF or monovision approach preferred; if MFIOL, use low-add design and set conservative near expectations.'},
+];
+
+
+// ── Combination risk flags (synergistic risks the additive score cannot capture) ──
+const COMBOS=[
+  {label:'Post-refractive + high coma',
+   check:a=>a.cornea==='lasik'&&a.coma==='high',
+   text:'Post-LASIK/PRK combined with anterior coma > 0.32 µm: MFIOL strongly contraindicated. Refractive surgery alters the optical zone in ways that compound coma-related dysphotopsia unpredictably. Switch to EDOF or monofocal IOL.'},
+  {label:'Post-refractive + high HOA',
+   check:a=>a.cornea==='lasik'&&a.hoa==='high',
+   text:'Post-LASIK/PRK combined with HOA > 0.50 µm: MFIOL strongly discouraged. Elevated aberrations in a post-refractive cornea are poorly compensated by diffractive optics. Switch to EDOF or monofocal IOL.'},
+  {label:'Large pupil + frequent night driving',
+   check:a=>a.pupil==='large'&&a.night==='frequently',
+   text:'Large mesopic pupil combined with frequent night driving: very high risk of debilitating photic phenomena regardless of total score. EDOF IOL strongly recommended.'},
+  {label:'Neurotic + unrealistic expectations',
+   check:a=>a.personality==='neurotic'&&a.expect==='unrealistic',
+   text:'Neurotic personality combined with unrealistic expectations: highest psychographic risk category. Do not proceed with MFIOL until expectations are comprehensively reset and psychological profile reassessed.'},
+  {label:'Advanced glaucoma + large pupil',
+   check:a=>a.optic==='advanced'&&a.pupil==='large',
+   text:'Advanced glaucoma combined with large mesopic pupil: compound contrast sensitivity deficit. MFIOL is contraindicated in practical terms; monofocal IOL required.'},
+  {label:'Severe dry eye + wavefront abnormality',
+   check:a=>a.dryEye==='severe'&&(a.hoa==='high'||a.coma==='high'),
+   text:'Severe dry eye combined with elevated HOA or coma: tear film instability will further degrade wavefront quality unpredictably. Do not proceed until DED is fully optimised and wavefront re-measured.'},
+  {label:'Irregular cornea + any HOA elevation',
+   check:a=>a.cornea==='irregular'&&(a.hoa==='moderate'||a.hoa==='high'),
+   text:'Irregular cornea combined with elevated HOA: optical quality unpredictable. Treat underlying corneal pathology and re-measure before any IOL planning. MFIOL strongly discouraged until cornea is stable and regular.'},
+];
+
+function activeCombos(){return COMBOS.filter(c=>c.check(ans));}
+
+const ans={};
+const ALL_IDS=QS.map(q=>q.id); // 15 questions total
+const MAX_RAW=120; // 114 + 6 (coma reweight: 8→14)
+
+function getScore(id){
+  if(!ans[id]) return 0;
+  const q=QS.find(x=>x.id===id);
+  const o=q&&q.opts.find(x=>x.v===ans[id]);
+  return o?o.pts:0;
+}
+function rawScore(){return ALL_IDS.reduce((s,id)=>s+getScore(id),0);}
+function totalScore(){return Math.round(rawScore()/MAX_RAW*100);}
+function domainScore(d){return d.ids.reduce((s,id)=>s+getScore(id),0);}
+function answeredCount(){return ALL_IDS.filter(id=>ans[id]).length;}
+function allDone(){return answeredCount()===ALL_IDS.length;}
+function tierFor(sc){return TIERS.find(t=>sc>=t.min)||TIERS[TIERS.length-1];}
+function barCol(p){return p>=0.8?'#1B3A6B':p>=0.65?'#2A5298':p>=0.5?'#BA7517':p>=0.35?'#D85A30':'#A32D2D';}
+function hasCI(){return QS.some(q=>{const o=q.opts.find(x=>x.v===ans[q.id]);return o&&o.ci;});}
+
+// ─── Build DOM once ──────────────────────────────
+function buildPage(){
+  const page=document.getElementById('page');
+  const domainOrder=[], domainMap={};
+  for(const q of QS){
+    if(!domainMap[q.domain]){domainMap[q.domain]=[];domainOrder.push(q.domain);}
+    domainMap[q.domain].push(q);
+  }
+  let html='';
+  for(const d of domainOrder){
+    html+=`<div class="domain-section"><div class="domain-label">${d}</div><div class="q-card">`;
+    for(const q of domainMap[d]){
+      const is5=q.opts.length===5;
+      html+=`<div class="q-row">
+        <div class="q-name">${q.name}</div>
+        <div class="q-hint">${q.hint}</div>
+        <div class="seg${is5?' seg-5':''}" id="seg-${q.id}">`;
+      for(const o of q.opts){
+        const ci=o.ci?' ci':'';
+        const dot=o.ci?`<span class="ci-dot"></span>`:'';
+        html+=`<button class="seg-btn${ci}" data-qid="${q.id}" data-v="${o.v}" type="button" aria-pressed="false">${dot}${o.l}</button>`;
+      }
+      html+=`</div></div>`;
+    }
+    html+=`</div></div>`;
+  }
+  html+=`<div class="incomplete-hint" id="incompHint" style="display:none;">Results appear when all 13 fields are complete.</div>`;
+  html+=`<div class="results-panel" id="resultsPanel">
+    <div class="rp-section"><div class="rp-title">📊 Domain breakdown</div><div id="domainRows"></div></div>
+    <div class="rp-section"><div class="tier-desc-text" id="tierDescText"></div></div>
+    <div id="comboBanner"></div>
+    <div id="ciBanner"></div>
+    <div id="notesBanner"></div>
+    <div class="rp-section"><p class="ref-text"><strong>Evidence basis:</strong> Bucci FA Jr. (2020, 2023); ESASO consensus; AAPPO 2025; Rudalevicius et al. (Eye, 2020); Kim et al. 2025 (BMC Ophthalmol); Kohnen et al. (Acta Ophthalmol, 2026); ESCRS Eurotimes. Variable weights are informed by published predictor rankings and effect directions but are not formally validated against prospective outcome data. The score reflects structured clinical risk stratification, not a calibrated probability. Tier labels are suppressed when contraindications or combination warnings are present. Clinical decision support only — does not replace surgeon judgement.</p></div>
+  </div>`;
+  html+=`<div class="reset-wrap" id="resetWrap"><button class="btn-reset" id="resetBtn">↺ New patient</button></div>`;
+  page.innerHTML=html;
+
+  page.querySelectorAll('.seg-btn').forEach(btn=>{
+    btn.addEventListener('click',()=>{
+      const {qid,v}=btn.dataset;
+      ans[qid]=v;
+      document.querySelectorAll(`.seg-btn[data-qid="${qid}"]`).forEach(b=>{
+        b.classList.remove('sel');b.setAttribute('aria-pressed','false');
+        // restore ci-dot colour
+        const dot=b.querySelector('.ci-dot');
+        if(dot){dot.className='ci-dot';}
+      });
+      btn.classList.add('sel');
+      btn.setAttribute('aria-pressed','true');
+      // ci-dot white when selected
+      const dot=btn.querySelector('.ci-dot');
+      if(dot){dot.className='ci-dot-sel';}
+      updateAll();
+    });
+  });
+  document.getElementById('resetBtn').addEventListener('click',resetAll);
+}
+
+// ─── Update live state ───────────────────────────
+function updateAll(){
+  const n=answeredCount();
+  const pct=(n/ALL_IDS.length)*100;
+  document.getElementById('progFill').style.width=pct+'%';
+  document.getElementById('progFrac').textContent=`${n} / ${ALL_IDS.length}`;
+
+  if(n===0){document.getElementById('scoreNum').textContent='—';document.getElementById('tierPill').style.display='none';return;}
+
+  const sc=totalScore();
+  const tier=tierFor(sc);
+  document.getElementById('scoreNum').textContent=sc;
+  const tp=document.getElementById('tierPill');
+  // Only show tier label when all done and no flags — otherwise suppress to avoid false reassurance
+  if(allDone()&&(hasCI()||activeCombos().length>0)){
+    tp.style.display='block';
+    tp.textContent='Flags active';
+    tp.style.background='#FEF3C7';
+    tp.style.color='#92400E';
+  } else if(n>0){
+    tp.style.display='block';
+    tp.textContent=tier.label;
+    tp.style.background=tier.bg;
+    tp.style.color=tier.col;
+  }
+
+  if(allDone()){
+    document.getElementById('incompHint').style.display='none';
+    showResults(sc,tier);
+    document.getElementById('resetWrap').style.display='block';
+  } else {
+    document.getElementById('incompHint').style.display='block';
+    document.getElementById('resultsPanel').classList.remove('show');
+    document.getElementById('resetWrap').style.display='none';
+  }
+}
+
+function showResults(sc,tier){
+  const panel=document.getElementById('resultsPanel');
+  const wasHidden=!panel.classList.contains('show');
+  panel.classList.add('show');
+
+  let domHTML='';
+  for(const d of DOMAINS){
+    const ds=domainScore(d),pct=ds/d.max;
+    domHTML+=`<div class="domain-row">
+      <div class="domain-meta"><span class="domain-name">${d.name}</span><span class="domain-pts">${ds} / ${d.max}</span></div>
+      <div class="d-bar"><div class="d-fill" style="background:${barCol(pct)};" data-target="${Math.round(pct*100)}"></div></div>
+    </div>`;
+  }
+  document.getElementById('domainRows').innerHTML=domHTML;
+  // Suppress tier desc when any flag is active
+  const flagsActive=hasCI()||activeCombos().length>0;
+  if(flagsActive){
+    document.getElementById('tierDescText').innerHTML='<span style="color:#B45309;font-weight:600;">⚠ Warnings present — see flags below.</span>';
+  } else {
+    document.getElementById('tierDescText').textContent=tier.desc;
+  }
+
+  // CI
+  // Combo warnings
+  const comboBanner=document.getElementById('comboBanner');
+  const combos=activeCombos();
+  comboBanner.innerHTML=combos.length?combos.map(c=>`<div class="combo-banner"><div class="combo-icon">⚠️</div><div class="combo-text"><strong>${c.label}:</strong> ${c.text}</div></div>`).join(''):'';
+
+  const ciBanner=document.getElementById('ciBanner');
+  ciBanner.innerHTML=hasCI()?`<div class="rp-section"><div class="ci-row"><span style="font-size:18px;flex-shrink:0;">🚫</span><div class="ci-row-text">Absolute contraindication detected. MFIOL must not be implanted. Review clinical notes below.</div></div></div>`:'';
+
+  // Notes
+  const active=NOTES.filter(n=>n.ids.some(id=>n.vals.includes(ans[id])));
+  document.getElementById('notesBanner').innerHTML=active.length?
+    `<div class="rp-section"><div class="rp-title">⚠️ Clinical notes</div>${active.map(n=>`<div class="note-item"><div class="note-dot"></div><div class="note-text">${n.text}</div></div>`).join('')}</div>`:'';
+
+  // FIX 2: auto-scroll to results panel when it first appears
+  if(wasHidden){
+    setTimeout(()=>{
+      const top = panel.getBoundingClientRect().top + window.pageYOffset - 80;
+      window.scrollTo({top:top,behavior:'smooth'});
+    },100);
+  }
+
+  setTimeout(()=>{
+    document.querySelectorAll('.d-fill').forEach(el=>{el.style.width=el.dataset.target+'%';});
+  },200);
+}
+
+function resetAll(){
+  ALL_IDS.forEach(k=>delete ans[k]);
+  document.querySelectorAll('.seg-btn').forEach(b=>{
+    b.classList.remove('sel');b.setAttribute('aria-pressed','false');
+    const dot=b.querySelector('.ci-dot-sel');
+    if(dot) dot.className='ci-dot';
+  });
+  document.getElementById('resultsPanel').classList.remove('show');
+  document.getElementById('resetWrap').style.display='none';
+  document.getElementById('incompHint').style.display='none';
+  document.getElementById('scoreNum').textContent='—';
+  document.getElementById('tierPill').style.display='none';
+  document.getElementById('progFill').style.width='0%';
+  document.getElementById('progFrac').textContent=`0 / ${ALL_IDS.length}`;
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+try{buildPage();}catch(e){
+  document.getElementById('page').innerHTML='<div style="padding:24px;font-size:14px;color:#dc2626;font-family:-apple-system,sans-serif;"><strong>Error loading app:</strong><br>'+e.message+'<br><br>Please open this file in Safari.</div>';
+}
+</script>
+<noscript><div style="padding:24px;font-family:-apple-system,sans-serif;font-size:14px;color:#1B3A6B;">JavaScript is required. Please open this file in Safari.</div></noscript>
+</body>
+</html>
